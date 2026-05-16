@@ -1,0 +1,1268 @@
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  :root{
+    --color-border-tertiary: #dad5d5;
+  }
+  .map-container {
+    padding: 1.5rem 1rem 2rem;
+    background: #fff;
+  }
+  .header {
+    text-align: center;
+    margin-bottom: 1.25rem;
+  }
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #fff3e0;
+    color: #e65100;
+    border-radius: 999px;
+    padding: 5px 14px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .header h1 {
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--color-text-primary);
+    margin-bottom: 4px;
+  }
+  .header p {
+    font-size: 13px;
+    color: var(--color-text-secondary);
+    line-height: 1.6;
+  }
+.layout {
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 25px;
+    align-items: start;
+    max-width: 1000px;
+    margin: 0 auto;
+}
+  /* ── MAP CARD ── */
+  .map-card {
+    background: var(--color-background-primary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  /* ─────────────────────────
+   MODERN PILL TAB LAYOUT
+───────────────────────── */
+.tab-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 14px;
+    background: #fff;
+    border: 1.5px solid #2b2b2b;
+    border-radius: 999px;
+    margin: 0 auto 20px;
+    position: relative;
+    max-width: 467px;
+}
+
+  .tab {
+    flex: 1;
+
+    height: 48px;
+
+    border: none;
+    background: transparent;
+
+    border-radius: 999px;
+
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+
+    color: #111;
+
+    cursor: pointer;
+
+    transition:
+      background 0.25s ease,
+      color 0.25s ease,
+      transform 0.2s ease;
+  }
+
+  /* hover */
+  .tab:hover {
+    background: #f3f3f3;
+  }
+
+  /* active */
+  .tab.on-vietnam,
+  .tab.on-cambodia,
+  .tab.on-laos {
+    background: #ececec;
+    color: #000;
+  }
+
+  /* remove old colored borders */
+  .tab.on-vietnam,
+  .tab.on-cambodia,
+  .tab.on-laos {
+    border-bottom: none;
+  }
+
+  /* accessibility */
+  .tab:focus {
+    outline: none;
+  }
+
+  .tab:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 4px rgba(0, 0, 0, 0.08);
+  }
+  .map-body {
+    padding: 10px;
+    background: #f5f0e8;
+    position: relative;
+  }
+  svg.map {
+    width: 100%;
+    height: auto;
+    display: block;
+    overflow: visible;
+  }
+  .pin {
+    cursor: pointer;
+    opacity: 0;
+    animation: pinIn 300ms ease forwards;
+  }
+  .pring {
+    fill: rgba(255, 255, 255, 0.25);
+    stroke: rgba(255, 255, 255, 0.7);
+    stroke-width: 1;
+  }
+  .pdot {
+    stroke: #fff;
+    stroke-width: 2;
+    transition: r 150ms;
+  }
+  .pin:hover .pdot,
+  .pin.sel .pdot {
+    r: 8;
+  }
+  .fo-popup {
+    pointer-events: none;
+    opacity: 0;
+    transition:
+      opacity 180ms,
+      transform 180ms;
+    transform: translateY(6px);
+  }
+  .fo-popup.vis {
+    pointer-events: auto;
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .popup-inner {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.22);
+    overflow: hidden;
+    width: 180px;
+    border: 1px solid rgba(0, 0, 0, 0.07);
+    position: relative;
+  }
+  .popup-img {
+    width: 100%;
+    height: 80px;
+    object-fit: cover;
+    display: block;
+    background: #eee;
+  }
+  .popup-body {
+    padding: 9px 10px 10px;
+  }
+  .popup-kicker {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+  .popup-body h4 {
+    font-size: 13px;
+    font-weight: 600;
+    color: #1a1a1a;
+    margin-bottom: 5px;
+  }
+  .pop-tags {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  .pop-tag {
+    border-radius: 999px;
+    padding: 2px 7px;
+    font-size: 10px;
+    font-weight: 500;
+  }
+  .popup-cta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    width: 100%;
+    border-radius: 999px;
+    padding: 7px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    text-decoration: none;
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    transition: filter 150ms;
+  }
+  .popup-cta:hover {
+    filter: brightness(0.88);
+  }
+  .popup-close {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.42);
+    border: none;
+    cursor: pointer;
+    color: #fff;
+    font-size: 13px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+  }
+  @keyframes pinIn {
+    0% {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* ── RIGHT PANEL ── */
+  .panel {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  /* Itinerary card */
+  .itin-card {
+    background: var(--color-background-primary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 30px 60px rgba(0, 0, 0, .08);
+  }
+  .itin-img-wrap {
+    position: relative;
+  }
+.itin-img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    display: block;
+    background: var(--color-background-secondary);
+}
+  .itin-img-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to top,
+      rgba(0, 0, 0, 0.55) 0%,
+      transparent 55%
+    );
+  }
+  .itin-badge {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 10px;
+    font-weight: 600;
+    color: #fff;
+    letter-spacing: 0.06em;
+  }
+  .itin-body {
+    padding: 12px;
+  }
+  .itin-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    border-radius: 999px;
+    padding: 3px 9px;
+    font-size: 10px;
+    font-weight: 500;
+    margin-bottom: 8px;
+  }
+  .itin-body h3 {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--color-text-primary);
+    margin-bottom: 4px;
+    line-height: 1.3;
+  }
+  .itin-body p {
+    font-size: 12px;
+    color: var(--color-text-secondary);
+    line-height: 1.6;
+    margin-bottom: 10px;
+  }
+  .itin-meta {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .mc {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--color-background-secondary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: 8px;
+    padding: 3px 8px;
+    font-size: 11px;
+    color: var(--color-text-secondary);
+  }
+  .itin-cta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    border-radius: 999px;
+    padding: 9px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    transition: filter 150ms;
+  }
+  .itin-cta:hover {
+    filter: brightness(0.88);
+  }
+
+  /* Stops list */
+  .stops-card {
+    background: #fff;
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 30px 60px rgba(0, 0, 0, .08);
+  }
+  .stops-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 13px;
+    border-bottom: 0.5px solid var(--color-border-tertiary);
+  }
+  .stops-head-left {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--color-text-primary);
+  }
+  .stops-count {
+    font-size: 11px;
+    color: var(--color-text-secondary);
+    font-weight: 400;
+  }
+  .stop-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 13px;
+    border-bottom: 0.5px solid var(--color-border-tertiary);
+    cursor: pointer;
+    transition: background 120ms;
+    position: relative;
+  }
+  .stop-item:last-child {
+    border-bottom: none;
+  }
+  .stop-item:hover {
+    background: var(--color-background-secondary);
+  }
+  .stop-item.sel {
+    background: var(--color-background-secondary);
+  }
+  .stop-num-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    flex-shrink: 0;
+  }
+  .stop-num {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 700;
+    color: #fff;
+    flex-shrink: 0;
+    z-index: 1;
+  }
+  .stop-line {
+    width: 2.5px;
+    height: 14px;
+    background: var(--color-border-tertiary);
+    margin: 1px 0;
+  }
+  .stop-item:last-child .stop-line {
+    display: none;
+  }
+  .stop-info {
+    flex: 1;
+    min-width: 0;
+  }
+  .stop-name {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--color-text-primary);
+    margin-bottom: 2px;
+}
+  .stop-tag {
+    font-size: 11px;
+    color: var(--color-text-secondary);
+  }
+  .stop-arrow {
+    font-size: 14px;
+    color: var(--color-text-secondary);
+    flex-shrink: 0;
+    transition: color 150ms;
+  }
+  .stop-item:hover .stop-arrow,
+  .stop-item.sel .stop-arrow {
+    color: var(--color-text-primary);
+  }
+
+  @media (max-width: 620px) {
+    .layout {
+      grid-template-columns: 1fr;
+    }
+    .panel {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+  }
+  @media (max-width: 400px) {
+    .panel {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  svg g[tabindex]:focus {
+    outline: none;
+  }
+
+  svg g[tabindex]:focus-visible {
+    outline: none;
+  }
+</style>
+
+<div class="map-container">
+  <div class="header">
+    <div><span class="eyebrow">✈ Southeast Asia</span></div>
+    <h1>Cambodia · Laos · Vietnam</h1>
+    <p>Select a country, tap a pin or stop to preview the destination.</p>
+  </div>
+   <div class="tab-bar">
+        <button class="tab on-vietnam" id="tab-vietnam">Vietnam</button>
+
+        <button class="tab" id="tab-cambodia">Cambodia</button>
+
+        <button class="tab" id="tab-laos">Laos</button>
+      </div>
+  <div class="layout">
+    <!-- MAP -->
+    <div class="map-card">
+      <div class="map-body">
+        <svg
+          class="map"
+          id="main-svg"
+          viewBox="0 0 420 580"
+          role="img"
+          aria-label="Map of Cambodia, Laos and Vietnam"
+        >
+          <defs>
+            <radialGradient id="seaGrad" cx="70%" cy="60%" r="55%">
+              <stop offset="0%" stop-color="#B3E5FC" stop-opacity="0.7" />
+              <stop offset="100%" stop-color="#F5F0E8" stop-opacity="0" />
+            </radialGradient>
+            <linearGradient id="vnSide" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#BF360C" />
+              <stop offset="100%" stop-color="#E64A19" />
+            </linearGradient>
+            <linearGradient id="vnTop" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FF7043" />
+              <stop offset="100%" stop-color="#E64A19" />
+            </linearGradient>
+            <linearGradient id="laSide" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#1B5E20" />
+              <stop offset="100%" stop-color="#2E7D32" />
+            </linearGradient>
+            <linearGradient id="laTop" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#66BB6A" />
+              <stop offset="100%" stop-color="#2E7D32" />
+            </linearGradient>
+            <linearGradient id="khSide" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#F57F17" />
+              <stop offset="100%" stop-color="#F9A825" />
+            </linearGradient>
+            <linearGradient id="khTop" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FFD54F" />
+              <stop offset="100%" stop-color="#F9A825" />
+            </linearGradient>
+            <filter id="liftShadow" x="-8%" y="-8%" width="120%" height="120%">
+              <feDropShadow
+                dx="3"
+                dy="5"
+                stdDeviation="4"
+                flood-color="rgba(0,0,0,0.22)"
+              />
+            </filter>
+          </defs>
+          <rect width="420" height="580" fill="#F5F0E8" />
+          <!-- Vietnam -->
+          <g transform="translate(5,6)">
+            <path
+              fill="url(#vnSide)"
+              d="M258 32C266 28,278 30,286 42C296 56,284 76,286 96C290 120,310 130,312 152C314 172,298 184,298 204C298 226,316 238,314 262C312 286,286 296,278 320C270 342,280 368,268 388C258 404,238 406,228 392C220 378,228 356,236 338C246 318,262 306,262 284C262 262,242 250,240 228C238 206,256 192,254 170C252 146,230 134,228 110C226 88,240 70,238 50Z"
+            />
+          </g>
+          <g
+            id="cg-vietnam"
+            data-c="vietnam"
+            style="cursor: pointer; filter: url(#liftShadow)"
+            tabindex="0"
+            role="button"
+            aria-label="Select Vietnam"
+          >
+            <path
+              id="cp-vietnam"
+              fill="url(#vnTop)"
+              stroke="white"
+              stroke-width="2.5"
+              stroke-linejoin="round"
+              d="M258 32C266 28,278 30,286 42C296 56,284 76,286 96C290 120,310 130,312 152C314 172,298 184,298 204C298 226,316 238,314 262C312 286,286 296,278 320C270 342,280 368,268 388C258 404,238 406,228 392C220 378,228 356,236 338C246 318,262 306,262 284C262 262,242 250,240 228C238 206,256 192,254 170C252 146,230 134,228 110C226 88,240 70,238 50Z"
+            />
+            <text
+              font-size="12"
+              font-weight="600"
+              fill="white"
+              text-anchor="middle"
+              x="272"
+              y="230"
+              style="
+                pointer-events: none;
+                letter-spacing: 0.05em;
+                text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+              "
+            >
+              Vietnam
+            </text>
+          </g>
+          <!-- Laos -->
+          <g transform="translate(4,6)">
+            <path
+              fill="url(#laSide)"
+              d="M128 28C142 20,164 24,176 38C190 54,186 80,194 100C202 122,220 132,222 154C224 176,206 190,206 212C206 234,224 246,222 268C220 288,198 296,190 318C182 338,192 362,178 378C164 394,140 388,130 372C120 358,126 332,134 314C142 296,160 284,160 262C160 240,140 228,136 206C132 184,148 170,146 148C144 126,124 112,122 90C120 68,114 36,128 28Z"
+            />
+          </g>
+          <g
+            id="cg-laos"
+            data-c="laos"
+            style="cursor: pointer; filter: url(#liftShadow)"
+            tabindex="0"
+            role="button"
+            aria-label="Select Laos"
+          >
+            <path
+              id="cp-laos"
+              fill="url(#laTop)"
+              stroke="white"
+              stroke-width="2.5"
+              stroke-linejoin="round"
+              d="M128 28C142 20,164 24,176 38C190 54,186 80,194 100C202 122,220 132,222 154C224 176,206 190,206 212C206 234,224 246,222 268C220 288,198 296,190 318C182 338,192 362,178 378C164 394,140 388,130 372C120 358,126 332,134 314C142 296,160 284,160 262C160 240,140 228,136 206C132 184,148 170,146 148C144 126,124 112,122 90C120 68,114 36,128 28Z"
+            />
+            <text
+              font-size="12"
+              font-weight="600"
+              fill="white"
+              text-anchor="middle"
+              x="174"
+              y="200"
+              style="
+                pointer-events: none;
+                letter-spacing: 0.05em;
+                text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+              "
+            >
+              Laos
+            </text>
+          </g>
+          <!-- Cambodia -->
+          <g transform="translate(4,6)">
+            <path
+              fill="url(#khSide)"
+              d="M96 390C124 366,186 364,218 388C244 408,242 452,216 476C188 502,130 504,100 480C70 456,66 416,96 390Z"
+            />
+          </g>
+          <g
+            id="cg-cambodia"
+            data-c="cambodia"
+            style="cursor: pointer; filter: url(#liftShadow)"
+            tabindex="0"
+            role="button"
+            aria-label="Select Cambodia"
+          >
+            <path
+              id="cp-cambodia"
+              fill="url(#khTop)"
+              stroke="white"
+              stroke-width="2.5"
+              stroke-linejoin="round"
+              d="M96 390C124 366,186 364,218 388C244 408,242 452,216 476C188 502,130 504,100 480C70 456,66 416,96 390Z"
+            />
+            <text
+              font-size="12"
+              font-weight="600"
+              fill="white"
+              text-anchor="middle"
+              x="155"
+              y="438"
+              style="
+                pointer-events: none;
+                letter-spacing: 0.05em;
+                text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+              "
+            >
+              Cambodia
+            </text>
+          </g>
+          <g id="pins-layer"></g>
+          <foreignObject
+            id="fo-popup"
+            class="fo-popup"
+            x="0"
+            y="0"
+            width="180"
+            height="210"
+          >
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              class="popup-inner"
+              id="popup-inner"
+            >
+              <button class="popup-close" id="popup-close" aria-label="Close">
+                ×
+              </button>
+              <img class="popup-img" id="popup-img" src="" alt="" />
+              <div class="popup-body">
+                <p class="popup-kicker" id="popup-kicker"></p>
+                <h4 id="popup-title"></h4>
+                <div class="pop-tags" id="popup-tags"></div>
+                <a class="popup-cta" id="popup-cta" href="#"
+                  >View Itinerary →</a
+                >
+              </div>
+            </div>
+          </foreignObject>
+        </svg>
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="panel">
+      <!-- Itinerary Card -->
+      <div class="itin-card">
+        <div class="itin-img-wrap">
+          <img
+            class="itin-img"
+            id="itin-img"
+            src="https://images.unsplash.com/photo-1528127269322-539801943592?w=600&q=80"
+            alt=""
+          />
+          <div class="itin-img-overlay"></div>
+          <span class="itin-badge" id="itin-badge" style="background: #e64a19"
+            >Vietnam</span
+          >
+        </div>
+        <div class="itin-body">
+          <div
+            class="itin-pill"
+            id="itin-pill"
+            style="background: #fff3e0; color: #e65100"
+          >
+            ✈ Featured Route
+          </div>
+          <h3 id="itin-title">Vietnam Complete Itinerary</h3>
+          <p id="itin-desc">
+            Coastal cities, ancient towns and mountain scenery across 2,000 km.
+          </p>
+          <div class="itin-meta" id="itin-meta"></div>
+          <a class="itin-cta" id="itin-cta" href="#" style="background: #e64a19"
+            >View Full Itinerary →</a
+          >
+        </div>
+      </div>
+
+      <!-- Stops list -->
+      <div class="stops-card">
+        <div class="stops-head">
+          <div class="stops-head-left">
+            <span id="stops-icon">📍</span>
+            <span id="stops-title">Stops</span>
+          </div>
+          <span class="stops-count" id="stops-count"></span>
+        </div>
+        <div id="stops-body"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var COLORS = {
+      vietnam: {
+        top: "#E64A19",
+        light: "#FFF3E0",
+        text: "#E65100",
+        dark: "#BF360C",
+        tag: "#FFF3E0",
+        tagText: "#BF360C",
+        icon: "🇻🇳",
+      },
+      cambodia: {
+        top: "#F9A825",
+        light: "#FFFDE7",
+        text: "#F57F17",
+        dark: "#E65100",
+        tag: "#FFFDE7",
+        tagText: "#E65100",
+        icon: "🇰🇭",
+      },
+      laos: {
+        top: "#388E3C",
+        light: "#E8F5E9",
+        text: "#2E7D32",
+        dark: "#1B5E20",
+        tag: "#E8F5E9",
+        tagText: "#1B5E20",
+        icon: "🇱🇦",
+      },
+    };
+    var D = {
+      vietnam: {
+        title: "Vietnam",
+        itinTitle: "Vietnam Complete Itinerary",
+        desc: "Coastal cities, ancient towns and mountain scenery across 2,000 km.",
+        url: "/vietnam-itinerary/",
+        days: "14–21 days",
+        best: "Nov–Apr",
+        heroImg:
+          "https://images.unsplash.com/photo-1528127269322-539801943592?w=600&q=80",
+        places: [
+          {
+            name: "Hanoi",
+            x: 262,
+            y: 68,
+            tags: ["Culture", "Food"],
+            img: "https://images.unsplash.com/photo-1528127269322-539801943592?w=500&q=80",
+            url: "/itinerary/hanoi/",
+            desc: "Capital city with French colonial charm",
+          },
+          {
+            name: "Ha Long Bay",
+            x: 294,
+            y: 106,
+            tags: ["Nature", "Scenic"],
+            img: "https://images.unsplash.com/photo-1528127269322-539801943592?w=500&q=80",
+            url: "/itinerary/ha-long-bay/",
+            desc: "Iconic limestone karsts & emerald waters",
+          },
+          {
+            name: "Hue",
+            x: 282,
+            y: 176,
+            tags: ["History", "Temples"],
+            img: "https://images.unsplash.com/photo-1559592413-7cec4d0cae2b?w=500&q=80",
+            url: "/itinerary/hue/",
+            desc: "Imperial citadel & royal tombs",
+          },
+          {
+            name: "Hoi An",
+            x: 274,
+            y: 210,
+            tags: ["Culture", "Lanterns"],
+            img: "https://images.unsplash.com/photo-1559592413-7cec4d0cae2b?w=500&q=80",
+            url: "/itinerary/hoi-an/",
+            desc: "Ancient trading port lit by lanterns",
+          },
+          {
+            name: "Ho Chi Minh",
+            x: 258,
+            y: 330,
+            tags: ["City", "Food"],
+            img: "https://images.unsplash.com/photo-1583417319070-4a69db38a482?w=500&q=80",
+            url: "/itinerary/ho-chi-minh-city/",
+            desc: "Buzzing metropolis of the south",
+          },
+          {
+            name: "Mekong Delta",
+            x: 248,
+            y: 366,
+            tags: ["Nature", "River"],
+            img: "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=500&q=80",
+            url: "/itinerary/mekong-delta/",
+            desc: "Floating markets & river life",
+          },
+        ],
+      },
+      cambodia: {
+        title: "Cambodia",
+        itinTitle: "Cambodia Complete Itinerary",
+        desc: "Ancient temples, floating villages and the mighty Tonle Sap lake.",
+        url: "/cambodia-itinerary/",
+        days: "7–12 days",
+        best: "Nov–Mar",
+        heroImg:
+          "https://images.unsplash.com/photo-1508009603885-50cf7c579365?w=600&q=80",
+        places: [
+          {
+            name: "Siem Reap",
+            x: 124,
+            y: 402,
+            tags: ["Temples", "Culture"],
+            img: "https://images.unsplash.com/photo-1508009603885-50cf7c579365?w=500&q=80",
+            url: "/itinerary/siem-reap/",
+            desc: "Gateway to the Angkor temple complex",
+          },
+          {
+            name: "Angkor Wat",
+            x: 155,
+            y: 418,
+            tags: ["UNESCO", "History"],
+            img: "https://images.unsplash.com/photo-1544998865-95b51a4ff8af?w=500&q=80",
+            url: "/itinerary/angkor-wat/",
+            desc: "World's largest religious monument",
+          },
+          {
+            name: "Phnom Penh",
+            x: 176,
+            y: 454,
+            tags: ["City", "History"],
+            img: "https://images.unsplash.com/photo-1559554498-c25a7ff582af?w=500&q=80",
+            url: "/itinerary/phnom-penh/",
+            desc: "Royal capital on the Mekong river",
+          },
+          {
+            name: "Tonle Sap",
+            x: 110,
+            y: 432,
+            tags: ["Lake", "Wildlife"],
+            img: "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=500&q=80",
+            url: "/itinerary/tonle-sap/",
+            desc: "SE Asia's largest freshwater lake",
+          },
+          {
+            name: "Koh Rong",
+            x: 142,
+            y: 480,
+            tags: ["Beach", "Island"],
+            img: "https://images.unsplash.com/photo-1508009603885-50cf7c579365?w=500&q=80",
+            url: "/itinerary/koh-rong/",
+            desc: "Pristine white sand island escape",
+          },
+        ],
+      },
+      laos: {
+        title: "Laos",
+        itinTitle: "Laos Complete Itinerary",
+        desc: "Misty mountains, sacred temples and the slow-flowing Mekong river.",
+        url: "/laos-itinerary/",
+        days: "10–18 days",
+        best: "Oct–Apr",
+        heroImg:
+          "https://images.unsplash.com/photo-1578922746465-3a80a228f223?w=600&q=80",
+        places: [
+          {
+            name: "Luang Prabang",
+            x: 168,
+            y: 96,
+            tags: ["Temples", "Culture"],
+            img: "https://images.unsplash.com/photo-1578922746465-3a80a228f223?w=500&q=80",
+            url: "/itinerary/luang-prabang/",
+            desc: "UNESCO town of saffron-robed monks",
+          },
+          {
+            name: "Kuang Si Falls",
+            x: 150,
+            y: 132,
+            tags: ["Waterfall", "Nature"],
+            img: "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=500&q=80",
+            url: "/itinerary/kuang-si-falls/",
+            desc: "Turquoise tiered waterfall paradise",
+          },
+          {
+            name: "Vang Vieng",
+            x: 174,
+            y: 190,
+            tags: ["Adventure", "Scenic"],
+            img: "https://images.unsplash.com/photo-1578922746465-3a80a228f223?w=500&q=80",
+            url: "/itinerary/vang-vieng/",
+            desc: "Karst mountains & Nam Song river",
+          },
+          {
+            name: "Vientiane",
+            x: 178,
+            y: 262,
+            tags: ["City", "Culture"],
+            img: "https://images.unsplash.com/photo-1578922746465-3a80a228f223?w=500&q=80",
+            url: "/itinerary/vientiane/",
+            desc: "Laid-back capital with golden stupas",
+          },
+          {
+            name: "Plain of Jars",
+            x: 198,
+            y: 154,
+            tags: ["Mystery", "History"],
+            img: "https://images.unsplash.com/photo-1578922746465-3a80a228f223?w=500&q=80",
+            url: "/itinerary/plain-of-jars/",
+            desc: "Mysterious ancient megalithic site",
+          },
+        ],
+      },
+    };
+
+    var active = "vietnam";
+    var ns = "http://www.w3.org/2000/svg";
+    var POPUP_W = 180,
+      POPUP_H = 210,
+      SVG_W = 420,
+      SVG_H = 580;
+
+    var pinsLayer = document.getElementById("pins-layer");
+    var foPopup = document.getElementById("fo-popup");
+    var popupImg = document.getElementById("popup-img");
+    var popupKicker = document.getElementById("popup-kicker");
+    var popupTitle = document.getElementById("popup-title");
+    var popupTags = document.getElementById("popup-tags");
+    var popupCta = document.getElementById("popup-cta");
+    var popupClose = document.getElementById("popup-close");
+    // Right panel
+    var itinImg = document.getElementById("itin-img");
+    var itinBadge = document.getElementById("itin-badge");
+    var itinPill = document.getElementById("itin-pill");
+    var itinTitle = document.getElementById("itin-title");
+    var itinDesc = document.getElementById("itin-desc");
+    var itinMeta = document.getElementById("itin-meta");
+    var itinCta = document.getElementById("itin-cta");
+    var stopsTitle = document.getElementById("stops-title");
+    var stopsCount = document.getElementById("stops-count");
+    var stopsBody = document.getElementById("stops-body");
+
+    ["vietnam", "cambodia", "laos"].forEach(function (c) {
+      document
+        .getElementById("tab-" + c)
+        .addEventListener("click", function () {
+          select(c);
+        });
+      var cg = document.getElementById("cg-" + c);
+      cg.addEventListener("click", function () {
+        select(c);
+      });
+      cg.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          select(c);
+        }
+      });
+    });
+    popupClose.addEventListener("click", function (e) {
+      e.stopPropagation();
+      hidePopup();
+    });
+    document.getElementById("main-svg").addEventListener("click", function (e) {
+      if (e.target.closest("#fo-popup") || e.target.closest(".pin")) return;
+      hidePopup();
+    });
+
+    function hidePopup() {
+      foPopup.classList.remove("vis");
+      document.querySelectorAll(".pin").forEach(function (p) {
+        p.classList.remove("sel");
+      });
+      document.querySelectorAll(".stop-item").forEach(function (s) {
+        s.classList.remove("sel");
+      });
+    }
+
+    function showPopup(place, pinEl) {
+      var col = COLORS[active];
+      popupImg.src = place.img;
+      popupImg.alt = place.name;
+      popupKicker.textContent = D[active].title;
+      popupKicker.style.color = col.top;
+      popupTitle.textContent = place.name;
+      popupTags.innerHTML = place.tags
+        .map(function (t) {
+          return (
+            '<span class="pop-tag" style="background:' +
+            col.tag +
+            ";color:" +
+            col.tagText +
+            '">' +
+            t +
+            "</span>"
+          );
+        })
+        .join("");
+      popupCta.href = place.url;
+      popupCta.style.background = col.top;
+
+      var fx = place.x + 16,
+        fy = place.y - 40;
+      if (fx + POPUP_W > SVG_W - 10) fx = place.x - POPUP_W - 16;
+      if (fy < 10) fy = 10;
+      if (fy + POPUP_H > SVG_H - 10) fy = SVG_H - POPUP_H - 10;
+      foPopup.setAttribute("x", fx);
+      foPopup.setAttribute("y", fy);
+      foPopup.setAttribute("width", POPUP_W);
+      foPopup.setAttribute("height", POPUP_H);
+
+      document.querySelectorAll(".pin").forEach(function (p) {
+        p.classList.remove("sel");
+      });
+      document.querySelectorAll(".stop-item").forEach(function (s) {
+        s.classList.toggle("sel", s.getAttribute("data-name") === place.name);
+      });
+      if (pinEl) pinEl.classList.add("sel");
+      foPopup.classList.add("vis");
+
+      // Scroll matching stop into view
+      var matchStop = stopsBody.querySelector(
+        '.stop-item[data-name="' + place.name + '"]',
+      );
+      if (matchStop)
+        matchStop.scrollIntoView({ block: "nearest", behavior: "smooth" });
+
+      document.getElementById("main-svg").appendChild(foPopup);
+    }
+
+    function renderPins() {
+      pinsLayer.innerHTML = "";
+      hidePopup();
+      var col = COLORS[active];
+      D[active].places.forEach(function (place, i) {
+        var g = document.createElementNS(ns, "g");
+        g.setAttribute("class", "pin");
+        g.setAttribute("tabindex", "0");
+        g.setAttribute("role", "button");
+        g.setAttribute("data-name", place.name);
+        g.setAttribute("aria-label", "Preview " + place.name);
+        g.style.animationDelay = i * 60 + "ms";
+
+        var shadow = document.createElementNS(ns, "ellipse");
+        shadow.setAttribute("cx", place.x + 2);
+        shadow.setAttribute("cy", place.y + 10);
+        shadow.setAttribute("rx", "5");
+        shadow.setAttribute("ry", "2.5");
+        shadow.setAttribute("fill", "rgba(0,0,0,0.15)");
+        g.appendChild(shadow);
+
+        var ring = document.createElementNS(ns, "circle");
+        ring.setAttribute("class", "pring");
+        ring.setAttribute("cx", place.x);
+        ring.setAttribute("cy", place.y);
+        ring.setAttribute("r", "11");
+        g.appendChild(ring);
+
+        var dot = document.createElementNS(ns, "circle");
+        dot.setAttribute("class", "pdot");
+        dot.setAttribute("cx", place.x);
+        dot.setAttribute("cy", place.y);
+        dot.setAttribute("r", "7");
+        dot.setAttribute("fill", col.top);
+        g.appendChild(dot);
+
+        // Number label on pin
+        var num = document.createElementNS(ns, "text");
+        num.setAttribute("x", place.x);
+        num.setAttribute("y", place.y + 4);
+        num.setAttribute("text-anchor", "middle");
+        num.setAttribute("font-size", "8");
+        num.setAttribute("font-weight", "700");
+        num.setAttribute("fill", "white");
+        num.style.pointerEvents = "none";
+        num.textContent = i + 1;
+        g.appendChild(num);
+
+        var lw = place.name.length * 6 + 18;
+        var lx = place.x + 14,
+          ly = place.y - 10;
+        var lbg = document.createElementNS(ns, "rect");
+        lbg.setAttribute("x", lx);
+        lbg.setAttribute("y", ly - 12);
+        lbg.setAttribute("width", lw);
+        lbg.setAttribute("height", 18);
+        lbg.setAttribute("rx", "6");
+        lbg.setAttribute("fill", "rgba(255,255,255,0.92)");
+        lbg.setAttribute("stroke", "rgba(0,0,0,0.08)");
+        lbg.setAttribute("stroke-width", "0.5");
+        g.appendChild(lbg);
+
+        var ltxt = document.createElementNS(ns, "text");
+        ltxt.setAttribute("x", lx + 8);
+        ltxt.setAttribute("y", ly);
+        ltxt.setAttribute("font-size", "10");
+        ltxt.setAttribute("font-weight", "500");
+        ltxt.setAttribute("fill", "#333");
+        ltxt.style.pointerEvents = "none";
+        ltxt.textContent = place.name;
+        g.appendChild(ltxt);
+
+        function open(e) {
+          e.stopPropagation();
+          showPopup(place, g);
+        }
+        g.addEventListener("click", open);
+        g.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            open(e);
+          }
+        });
+        pinsLayer.appendChild(g);
+      });
+    }
+
+    function renderStops() {
+      var col = COLORS[active];
+      var places = D[active].places;
+      stopsTitle.textContent = D[active].title + " Stops";
+      stopsCount.textContent = places.length + " destinations";
+
+      stopsBody.innerHTML = places
+        .map(function (p, i) {
+          return (
+            '<div class="stop-item" data-name="' +
+            p.name +
+            '" tabindex="0" role="button" aria-label="Preview ' +
+            p.name +
+            '">' +
+            '<div class="stop-num-wrap">' +
+            '<div class="stop-num" style="background:' +
+            col.top +
+            '">' +
+            (i + 1) +
+            "</div>" +
+            '<div class="stop-line"></div>' +
+            "</div>" +
+            '<div class="stop-info">' +
+            '<div class="stop-name">' +
+            p.name +
+            "</div>" +
+            '<div class="stop-tag">' +
+            p.desc +
+            "</div>" +
+            "</div>" +
+            '<span class="stop-arrow">›</span>' +
+            "</div>"
+          );
+        })
+        .join("");
+
+      stopsBody.querySelectorAll(".stop-item").forEach(function (item, i) {
+        var place = D[active].places[i];
+        function openStop() {
+          // Find matching pin element
+          var pinEl = pinsLayer.querySelector(
+            '[data-name="' + place.name + '"]',
+          );
+          showPopup(place, pinEl);
+        }
+        item.addEventListener("click", openStop);
+        item.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openStop();
+          }
+        });
+      });
+    }
+
+    function renderItinCard() {
+      var col = COLORS[active];
+      var d = D[active];
+      itinImg.src = d.heroImg;
+      itinImg.alt = d.title;
+      itinBadge.textContent = d.title;
+      itinBadge.style.background = col.top;
+      itinPill.textContent = "✈ Featured Route";
+      itinPill.style.background = col.light;
+      itinPill.style.color = col.text;
+      itinTitle.textContent = d.itinTitle;
+      itinDesc.textContent = d.desc;
+      itinMeta.innerHTML =
+        '<span class="mc">🗓 ' +
+        d.days +
+        '</span><span class="mc">☀️ ' +
+        d.best +
+        '</span><span class="mc">📍 ' +
+        d.places.length +
+        " stops</span>";
+      itinCta.href = d.url;
+      itinCta.style.background = col.top;
+    }
+
+    function select(key) {
+      active = key;
+      ["vietnam", "cambodia", "laos"].forEach(function (c) {
+        document.getElementById("tab-" + c).className =
+          "tab" + (c === key ? " on-" + key : "");
+      });
+      renderItinCard();
+      renderStops();
+      renderPins();
+    }
+
+    select("vietnam");
+  })();
+</script>
